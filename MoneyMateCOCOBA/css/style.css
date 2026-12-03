@@ -1,0 +1,407 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  font-family: "Gilda Display", Georgia, serif;
+}
+
+body {
+  background: #e9e4f3;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+#app {
+  width: 100%;
+  max-width: 400px;
+  height: 100vh;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 30px #0002;
+}
+
+.scr {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 18px 24px;
+  position: relative;
+}
+
+.ab {
+  font-family: "Archivo Black", sans-serif;
+}
+
+.ar {
+  font-family: "Abril Fatface", serif;
+}
+
+.logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 18px 0 8px;
+}
+
+.ico {
+  width: 76px;
+  height: 64px;
+  background: #6c3ddb;
+  border-radius: 20px;
+  position: relative;
+}
+
+.ico:before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: -10px;
+  height: 14px;
+  background: #6c3ddb;
+  border-radius: 8px 8px 0 0;
+  transform: skewX(-20deg);
+}
+
+.ico:after {
+  content: "";
+  position: absolute;
+  right: 11px;
+  top: 26px;
+  width: 18px;
+  height: 9px;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.logo b {
+  font: 400 46px Anton, Impact, sans-serif;
+  margin-top: 8px;
+}
+
+.logo b span {
+  color: #b10df0;
+}
+
+h1, h2 {
+  font-family: "Abril Fatface", serif;
+  font-weight: 400;
+  text-align: center;
+}
+
+.sub {
+  text-align: center;
+  font-size: 18px;
+  margin: 6px 0 20px;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f5eaea;
+  border-radius: 999px;
+  padding: 0 18px;
+  margin: 12px 0;
+  height: 48px;
+}
+
+.pill input {
+  flex: 1;
+  border: 0;
+  background: none;
+  font: 400 16px "Barlow Condensed", sans-serif;
+  height: 100%;
+  min-width: 0;
+}
+
+.pill.gr {
+  background: #d9d9d9;
+  border-radius: 24px;
+}
+
+.pill.gr input {
+  font: 400 17px "Abhaya Libre", serif;
+  text-align: center;
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 999px;
+  padding: 14px;
+  font: 700 20px "Abhaya Libre", serif;
+  cursor: pointer;
+  color: #000;
+}
+
+.err {
+  color: #d11;
+  font-size: 14px;
+  text-align: center;
+  min-height: 20px;
+  margin: 6px 0;
+}
+
+.link {
+  font: 700 15px "Abhaya Libre", serif;
+  cursor: pointer;
+}
+
+.hd {
+  display: flex;
+  align-items: center;
+  margin: 10px 0 14px;
+}
+
+.back {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #000;
+  color: #fff;
+  border: 0;
+  font-size: 20px;
+  cursor: pointer;
+  flex: none;
+}
+
+.hd .t {
+  flex: 1;
+  text-align: center;
+}
+
+.hd .t span {
+  font-family: "Abril Fatface";
+  font-size: 21px;
+  background: #c9d9f5;
+  padding: 6px 16px;
+  border-radius: 8px;
+}
+
+.hd h3 {
+  flex: 1;
+  text-align: center;
+  font: 400 22px "Archivo Black";
+  margin-right: 38px;
+}
+
+.hero {
+  background: #b10df0;
+  border-radius: 28px;
+  color: #fff;
+  padding: 18px 22px;
+  height: 150px;
+  margin: 18px 0;
+  position: relative;
+}
+
+.hero .ab {
+  font-size: 19px;
+}
+
+.hero .amt {
+  font: 800 34px "Archivo Black";
+  margin: 10px 0;
+}
+
+.hero small {
+  position: absolute;
+  bottom: 14px;
+  left: 22px;
+  font-size: 14px;
+}
+
+.hero small i {
+  color: #3f3;
+  font-style: normal;
+  font-size: 20px;
+}
+
+.hero .eye {
+  position: absolute;
+  left: 210px;
+  top: 16px;
+  background: none;
+  border: 0;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.hero .mon {
+  position: absolute;
+  right: 20px;
+  top: 18px;
+  font-size: 54px;
+}
+
+.qa {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.qa button {
+  background: #bbd8ff;
+  border: 0;
+  border-radius: 12px;
+  height: 96px;
+  font: 500 13px "Gilda Display";
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.qa i {
+  font-style: normal;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.sum {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin: 12px 0;
+}
+
+.donut {
+  width: 122px;
+  height: 122px;
+  border-radius: 50%;
+  flex: none;
+  position: relative;
+}
+
+.donut:after {
+  content: "";
+  position: absolute;
+  inset: 30px;
+  background: #fff;
+  border-radius: 50%;
+}
+
+.leg div {
+  font: 400 14px Arial, sans-serif;
+  margin: 9px 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.leg i {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.tip {
+  background: #06c8f6;
+  border-radius: 22px;
+  padding: 18px 22px;
+  font: 700 17px Arial, sans-serif;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 22px 8px;
+  cursor: pointer;
+}
+
+.nav {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  background: #08d0f0;
+  border-radius: 22px 22px 0 0;
+  padding: 8px 4px 8px;
+  height: 78px;
+}
+
+.nav button {
+  background: none;
+  border: 0;
+  font: 800 11px Arial, sans-serif;
+  color: #000;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 62px;
+}
+
+.nav span {
+  font-size: 28px;
+}
+
+.nav .plus {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: #1a1af0;
+  color: #08d0f0;
+  font-size: 44px;
+  margin-top: -22px;
+  justify-content: center;
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%);
+  background: #111;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font: 14px Arial;
+  z-index: 9;
+  white-space: nowrap;
+}
+
+.blob {
+  position: absolute;
+  right: -40px;
+  top: 20px;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: #1e35b8;
+  filter: blur(4px);
+}
+
+.blob2 {
+  position: absolute;
+  left: -30px;
+  top: 250px;
+  width: 70px;
+  height: 190px;
+  border-radius: 0 40px 40px 0;
+  background: #d482f6;
+}
+
+.sp {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items:center;
+  text-align: center;
+}
+
+:focus-visible {
+  outline: 3px solid #1a1af0;
+}

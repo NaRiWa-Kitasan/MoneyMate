@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Money Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Abril+Fatface&family=Archivo+Black&family=Gilda+Display&family=Abhaya+Libre:wght@500;700&family=Barlow+Condensed:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .seg{display:flex;justify-content:space-between;margin:14px 8px}.seg button{border:0;border-radius:18px;padding:10px 16px;background:#f5eaea;font:500 16px "Gilda Display";cursor:pointer}.seg button.on{background:#4a40f0;color:#fff}
+    .pr{display:flex;gap:4px;margin:10px 0}.pr button{flex:1;border:0;border-radius:10px;padding:10px 0;background:#d9d9d9;font:500 16px "Gilda Display";cursor:pointer}.pr button.on{background:#4a6cf7;color:#fff}
+    .amtbox{background:#6bd8fa;border-radius:10px;display:flex;align-items:center;gap:20px;padding:0 14px;height:56px;margin:12px 0 20px}.amtbox b{font:400 34px "Archivo Black"}.amtbox input{flex:1;min-width:0;border:0;background:none;font:400 28px "Gilda Display"}
+    .lb2{font:400 18px "Archivo Black";margin:14px 0 8px 6px;display:block}
+    .fld{background:#bbd8ff;border-radius:22px;display:flex;align-items:center;gap:12px;padding:0 14px;min-height:54px}.fld input,.fld select,.fld textarea{flex:1;border:0;background:none;font:400 20px "Gilda Display";min-width:0;text-align:center;padding:10px 0}.fld textarea{height:70px;resize:none;text-align:left;font-size:16px}
+    .fld.cy{background:#4ff0f0;border-radius:24px;height:50px}.fld.wh{background:#fffafa;border:1px solid #000;border-radius:20px}
+    .row{display:flex;align-items:center;gap:14px;padding:12px 0}.row .c{width:52px;height:52px;border-radius:50%;border:2px solid #f0e4e8;display:grid;place-items:center;font-size:26px;flex:none}.row .t{flex:1;font:500 19px "Barlow Condensed"}.row .t small{display:block;font:400 14px "Gilda Display"}
+    .pos{color:#16a34a;font:700 18px "Gilda Display"}.neg{color:#dc2626;font:700 18px "Gilda Display"}
+    .tg{background:#bbd8ff;border-radius:24px;padding:18px;margin:12px 0}.bar{height:12px;background:#fff;border-radius:8px;overflow:hidden;margin:6px 0 8px;flex:1}.bar i{display:block;height:100%;background:#25a233}
+    .banner{background:#668ef5;border-radius:16px;color:#fff;padding:16px;display:flex;gap:14px;align-items:center;margin:0 6px}.banner h3{font:400 24px "Archivo Black"}
+    .pin{display:flex;gap:12px;justify-content:center;margin:36px 0}.pin i{width:36px;height:36px;border-radius:50%;border:2px solid #000;display:grid;place-items:center;font:400 20px "Archivo Black";font-style:normal}
+    .pad{display:grid;grid-template-columns:repeat(3,76px);gap:16px;justify-content:center}.pad button{height:52px;border-radius:8px;border:1px solid #000;background:#fff;font:400 26px "Abril Fatface";cursor:pointer}
+    .big{width:140px;height:140px;margin:18px auto;background:#1ff23f;border-radius:36%;display:grid;place-items:center;font-size:74px;color:#fff}
+    .rc{border:1px solid #000;border-radius:14px;padding:12px 14px;margin:20px 0}.rc div{display:flex;justify-content:space-between;padding:9px 0;font:400 17px "Archivo Black"}
+    .menu{display:flex;align-items:center;gap:14px;padding:20px 4px;font:400 19px "Archivo Black";border:0;background:none;width:100%;cursor:pointer;text-align:left}.menu span{font-size:30px}.menu b{margin-left:auto;font-weight:400}
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="../js/app.js"></script>
+  <script>
+    var U = null, TX = [], G = [], view = "home", P = {};
+    var st = { type: "out", per: "Harian", hide: false, pin: "", err: "" };
+
+    function load() {
+      return Promise.all([api("tx_list"), api("goals")]).then(function (r) {
+        TX = r[0].map(function (x) { x.amount = +x.amount; return x; });
+        G = r[1].map(function (g) {
+          g.target = +g.target;
+          g.saved = (g.hist || []).reduce(function (a, h) { return a + (+h.amount || 0); }, 0);
+          return g;
+        });
+      });
+    }
+
+    function after(u) {
+      U = u;
+      return load().then(function () { go("home"); });
+    }
+
+    function fail(e) {
+      st.err = (e && e.error) || "Terjadi kesalahan.";
+      render();
+    }
+
+    function go(v, p) {
+      view = v;
+      P = p || {};
+      st.err = "";
+      st.pin = "";
+      render();
+    }
+
+    function sumT(t, f) {
+      return TX.filter(function (x) { return x.type === t && (!f || f(x)); })
+               .reduce(function (a, x) { return a + x.amount; }, 0);
+    }
+
+    function hdr(t, to, pill) {
+      return '<div class="hd"><button type="button" class="back" aria-label="Kembali" onclick="go(\'' + to + '\',P)">←</button>' +
+        (pill ? '<div class="t"><span>' + t + '</span></div>' : '<h3>' + t + '</h3>') + '</div>';
+    }
+
+    function nav() {
+      return '<div class="nav">' +
+        [["home", "🏠", "BERANDA"], ["hist", "🔎", "Riwayat"], ["add"], ["goal", "📈", "Target"], ["prof", "👤", "Profil"]]
+          .map(function (i) {
+            return i[0] === "add"
+              ? '<button type="button" class="plus" aria-label="Tambah transaksi" onclick="go(\'add\')">+</button>'
+              : '<button type="button" onclick="go(\'' + i[0] + '\')"><span>' + i[1] + '</span>' + i[2] + '</button>';
+          }).join("") +
+        '</div>';
+    }
+
+    function rowTx(x) {
+      return '<div class="row"><div class="c">' + ((CAT[x.type] || {})[x.category] || "🪙") + '</div>' +
+        '<div class="t">' + (x.note || x.category) + '<small>' + fmtD(x.d) + '</small></div>' +
+        '<span class="' + (x.type === "in" ? "pos" : "neg") + '">' + (x.type === "in" ? "+" : "-") + rp(x.amount).replace("Rp. ", "Rp.") + '</span></div>';
+    }
+
+    var V = {
+      home: function () {
+        var f = function (x) { return days(x.d) < 30; };
+        var i = sumT("in", f), o = sumT("out", f), tg = G[0] ? G[0].target : 0;
+        var tot = i + o + tg || 1, a = (i / tot) * 100, b = a + (o / tot) * 100;
+        var bal = sumT("in") - sumT("out");
+        var nm = U ? U.name.trim().split(/\s+/).slice(-1)[0].toUpperCase() : "PENGGUNA";
+        return '<div style="display:flex;justify-content:space-between"><div><div style="font:400 22px Arial">HALLO, ' + nm + ' 👋</div><p style="font:400 15px Arial;margin-top:6px">Semangat mengatur keuangan hari ini!</p></div><span style="font-size:34px">🔔</span></div>' +
+          '<div class="hero"><div class="ab">Saldo Tersisa</div><div class="amt">' + (st.hide ? "Rp. . . . . . . . . ." : rp(bal).replace("Rp. ", "Rp.")) + '</div>' +
+          '<button type="button" class="eye" aria-label="Tampilkan atau sembunyikan saldo" onclick="st.hide=!st.hide;render()">' + (st.hide ? "👁️" : "🙈") + '</button>' +
+          '<span class="mon">💵</span><small><i>↑</i>+100% dari bulan lalu</small></div>' +
+          '<div class="qa"><button type="button" onclick="st.type=\'in\';go(\'add\')"><i style="background:#2dc653">+</i>pemasukan</button>' +
+          '<button type="button" onclick="st.type=\'out\';go(\'add\')"><i style="background:#fe1010">−</i>Pengeluaran</button>' +
+          '<button type="button" onclick="go(\'hist\')"><span style="font-size:42px">📊</span>Laporan</button>' +
+          '<button type="button" onclick="go(\'newgoal\')"><span style="font-size:42px">📈</span>Atur Target</button></div>' +
+          '<h3 class="ab" style="font-size:22px;margin:22px 0 4px">Ringkasan Bulan Ini!</h3>' +
+          '<div class="sum"><div class="donut" style="background:conic-gradient(#0f2 0 ' + a + '%,#f11 ' + a + '% ' + b + '%,#1a10f0 ' + b + '% 100%)"></div>' +
+          '<div class="leg"><div><i style="background:#1f1"></i>Pemasukan ' + rp(i) + '</div><div><i style="background:#f11"></i>Pengeluaran ' + rp(o) + '</div><div><i style="background:#60f"></i>Target ' + rp(tg) + '</div></div></div>' +
+          '<div class="tip" onclick="go(\'hist\')"><span>' + (o <= i ? "Kamu masih dalam<br>batas anggaran, Keren!" : "Pengeluaranmu melebihi<br>pemasukan bulan ini") + '</span>→</div>';
+      },
+      add: function () {
+        var cs = Object.keys(CAT[st.type]);
+        return hdr("Tambah Transaksi", "home", 1) +
+          '<div class="seg"><button type="button" class="' + (st.type === "in" ? "on" : "") + '" onclick="st.type=\'in\';render()">↑ Pemasukan</button>' +
+          '<button type="button" class="' + (st.type === "out" ? "on" : "") + '" onclick="st.type=\'out\';render()">↓ Pengeluaran</button></div>' +
+          '<div class="amtbox"><b>Rp.</b><input id="am" type="number" inputmode="numeric" placeholder="..................."></div>' +
+          '<span class="lb2" style="font-family:Abril Fatface">Kategori</span><div class="fld">🎓<select id="ct">' + cs.map(function (c) { return "<option>" + c + "</option>"; }).join("") + '</select></div>' +
+          '<span class="lb2" style="font-family:Abril Fatface">Tanggal</span><div class="fld">📅<input id="dd" type="date" value="' + TODAY.toISOString().slice(0, 10) + '"></div>' +
+          '<span class="lb2" style="font-family:Abril Fatface">Catatan (Opsional)</span><div class="fld"><textarea id="nt"></textarea></div>' +
+          '<div class="err">' + st.err + '</div>' +
+          '<button type="button" class="btn ab" style="background:#5f56ee;color:#fff;width:60%;margin:0 auto;border-radius:10px;font:400 28px Abril Fatface" onclick="doAdd()">Simpan</button>';
+      },
+      hist: function () {
+        var t = st.type, L = TX.filter(function (x) { return x.type === t; });
+        var h = hdr("Riwayat & Laporan", "home", 1) +
+          '<div class="seg"><button type="button" class="' + (t === "in" ? "on" : "") + '" onclick="st.type=\'in\';render()">↑ Pemasukan</button>' +
+          '<button type="button" class="' + (t === "out" ? "on" : "") + '" onclick="st.type=\'out\';render()">↓ Pengeluaran</button></div>' +
+          '<div class="pr">' + ["Harian", "Mingguan", "Bulanan", "Tahunan"].map(function (p) {
+            return '<button type="button" class="' + (st.per === p ? "on" : "") + '" onclick="st.per=\'' + p + '\';render()">' + p + '</button>';
+          }).join("") + '</div>';
+        var lab = [], val = [], sel = [];
+        if (st.per === "Harian") {
+          lab = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"]; val = lab.map(function () { return 0; });
+          sel = L.filter(function (x) { return days(x.d) < 7; });
+          sel.forEach(function (x) { val[(dt(x.d).getDay() + 6) % 7] += x.amount; });
+        } else if (st.per === "Mingguan") {
+          lab = ["Minggu 1", "Minggu 2", "Minggu 3", "Minggu 4"]; val = [0, 0, 0, 0];
+          sel = L.filter(function (x) { return days(x.d) < 28; });
+          sel.forEach(function (x) { var idx = 3 - Math.floor(days(x.d) / 7); if (idx >= 0 && idx < 4) val[idx] += x.amount; });
+        } else if (st.per === "Bulanan") {
+          sel = L.filter(function (x) { return days(x.d) < 30; });
+        } else {
+          lab = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]; val = lab.map(function () { return 0; });
+          sel = L.filter(function (x) { return dt(x.d).getFullYear() === TODAY.getFullYear(); });
+          sel.forEach(function (x) { val[dt(x.d).getMonth()] += x.amount; });
+        }
+        var tot = sel.reduce(function (a, x) { return a + x.amount; }, 0), cs = {};
+        sel.forEach(function (x) { cs[x.category] = (cs[x.category] || 0) + x.amount; });
+        var ck = Object.keys(cs).sort(function (a, b) { return cs[b] - cs[a]; });
+        h += '<div style="font:500 20px Barlow Condensed">Total ' + (t === "in" ? "Pemasukan" : "Pengeluaran") + '</div><div class="ab" style="font-size:20px;margin:6px 0">' + rp(tot) + '</div>';
+        if (st.per === "Bulanan") {
+          var ac = 0, gr = ck.map(function (k, i) { var s = ac; ac += (cs[k] / (tot || 1)) * 100; return COL[i % 5] + " " + s + "% " + ac + "%"; }).join(",");
+          h += tot ? '<div style="display:flex;justify-content:center;margin:16px"><div class="donut" style="width:200px;height:200px;background:conic-gradient(' + gr + ')"><div class="ab" style="position:absolute;inset:0;display:grid;place-items:center;z-index:1">' + rp(tot) + '</div></div></div>' : "";
+          h += '<div class="ab" style="font-size:20px;margin:10px 0">KATEGORI</div>' + ck.map(function (k, i) {
+            return '<div class="row"><i style="width:30px;height:30px;border-radius:50%;background:' + COL[i % 5] + ';display:inline-block"></i><b class="t ab" style="font-size:19px">' + k + '</b><b class="ab" style="font-size:17px">' + rp(cs[k]).replace("Rp. ", "Rp.") + '</b></div>';
+          }).join("");
+        } else {
+          var mx = Math.max.apply(null, val.concat([1])), gp = val.length > 8 ? 4 : 12;
+          h += '<div style="display:flex;align-items:flex-end;gap:' + gp + 'px;height:190px;margin:14px 0 4px;border-bottom:1px solid #ddd">' +
+            val.map(function (v) { return '<div style="flex:1;height:' + Math.max((v / mx) * 100, 2) + '%;border-radius:8px 8px 0 0;background:linear-gradient(#f97316,#ea580c)"></div>'; }).join("") +
+            '</div><div style="display:flex;gap:' + gp + 'px;font:12px Arial;color:#667;text-align:center">' + lab.map(function (l) { return '<div style="flex:1">' + l + '</div>'; }).join("") + '</div>' +
+            '<div class="ab" style="font-size:20px;margin:16px 0 4px">Riwayat ' + (st.per === "Harian" ? "7 Hari" : st.per === "Mingguan" ? "4 Minggu" : "Tahun Ini") + '</div>' +
+            (sel.length ? sel.map(rowTx).join("") : '<p style="margin:16px 0;font:15px Arial;color:#667">Belum ada transaksi. Tekan + untuk menambah.</p>');
+        }
+        return h;
+      },
+      goal: function () {
+        var h = hdr("Target Keuangan", "home") + '<div class="banner"><span style="font-size:60px">🎯</span><div><h3>Capai Targetmu!</h3><small style="font-size:15px">Menabung untuk hal penting di masa depan</small></div></div><h3 class="ab" style="font:400 20px Abril Fatface;margin:18px 0 0">Target Saya</h3>';
+        G.forEach(function (g, i) {
+          var p = g.target ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 0;
+          h += '<div class="tg"><div style="display:flex;gap:18px;align-items:center"><span style="font-size:50px">💻</span><div class="ab" style="font-size:19px">' + g.name + '<div style="margin-top:12px">' + rp(g.target) + '</div></div></div>' +
+            '<div style="display:flex;gap:12px;align-items:center;margin-top:8px"><div class="bar"><i style="width:' + p + '%"></i></div><b class="ab" style="font-size:15px">' + p + '%</b></div>' +
+            '<div class="ab" style="font-size:15px">Terkumpul: ' + g.saved.toLocaleString("id-ID") + '</div></div>' +
+            '<button type="button" class="btn ab" style="background:#5086f5;color:#fff;width:70%;margin:20px auto 12px;font:400 22px Archivo Black;padding:12px" onclick="go(\'detail\',{i:' + i + '})">Lihat Tabungan</button>';
+        });
+        return h + (G.length ? "" : '<p style="margin:20px 0">Belum ada target. Buat target pertamamu.</p>') +
+          '<button type="button" class="btn" style="background:#5cf86a;margin:20px auto 0;width:70%;font:400 20px Archivo Black" onclick="go(\'newgoal\')">+ Tambah Target</button>';
+      },
+      newgoal: function () {
+        return hdr("Tambah Target", "goal") +
+          '<span class="lb2">Nama Target</span><div class="fld cy">🎯<input id="gn" placeholder="Beli Laptop"></div>' +
+          '<span class="lb2">Jumlah Target (Rp)</span><div class="fld cy">◎<input id="ga" type="number" inputmode="numeric" placeholder="8000000"></div>' +
+          '<span class="lb2">Target Waktu (opsional)</span><div class="fld cy">📅<input id="gd" type="date"></div>' +
+          '<div class="err" style="margin-top:20px">' + st.err + '</div>' +
+          '<button type="button" class="btn" style="background:#58f86b;font:400 24px Archivo Black;width:65%;margin:120px auto 0;border-radius:30px;padding:18px" onclick="doGoal()">Simpan Target</button>';
+      },
+      detail: function () {
+        var g = G[P.i || 0] || { name: "", target: 0, saved: 0, hist: [] };
+        var p = g.target ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 0;
+        return hdr("Detail Tabungan", "goal") +
+          '<div style="display:flex;justify-content:center;margin:14px"><div class="donut" style="width:210px;height:210px;border:2px solid #000;background:conic-gradient(#25a233 0 ' + p + '%,#cff8d4 ' + p + '% 100%)"><div class="ab" style="position:absolute;inset:0;display:grid;place-items:center;z-index:1;font-size:30px">' + p + '%</div></div></div>' +
+          '<p style="text-align:center;font-size:15px">Terkumpul: ' + rp(g.saved) + ' / ' + g.target.toLocaleString("id-ID") + '</p>' +
+          '<div class="tg" style="display:flex;justify-content:space-between;align-items:center;margin:20px 10px;padding:16px 22px"><b class="ab" style="font-size:18px">Target Tercapai</b><b class="ab" style="font-size:24px">' + p + '%</b></div>' +
+          '<h3 class="ab" style="font-size:22px;margin:18px 0 4px">Riwayat Menabung</h3>' +
+          (g.hist || []).map(function (x) { return '<div class="row"><span style="font-size:42px">🐷</span><b class="t ab" style="font-size:19px">' + x.note + '</b><span class="pos">+' + rp(+x.amount) + '</span></div>'; }).join("") +
+          '<button type="button" class="btn ab" style="background:#62f03a;width:60%;margin:20px auto 0;font:400 20px Archivo Black" onclick="go(\'dep\',{i:' + (P.i || 0) + '})">Tambah Menabung</button>';
+      },
+      dep: function () {
+        return hdr("Setor Tabungan", "detail") +
+          '<span class="lb2">Jumlah Setoran</span><div class="fld wh"><b class="ab">Rp</b><input id="sa" type="number" inputmode="numeric" placeholder="Masukan Jumlah"></div>' +
+          '<span class="lb2" style="margin-top:34px">Sumber Dana</span><div class="fld wh">🏦<select id="sb" class="ab"><option>Bank BRI</option><option>Bank BCA</option><option>Bank Mandiri</option><option>Tunai</option></select></div>' +
+          '<span class="lb2" style="margin-top:34px">Pesan <small style="font:16px Gilda Display">(Opsional)</small></span><div class="fld wh"><textarea id="sm" placeholder="Tambahkan Pesan"></textarea></div>' +
+          '<div class="err">' + st.err + '</div>' +
+          '<button type="button" class="btn" style="background:#86f56a;border:1px solid #000;border-radius:20px;font:400 20px Archivo Black;width:88%;margin:30px auto 0" onclick="doDep()">Konfirmasi Setoran</button>';
+      },
+      pin: function () {
+        var d = "";
+        for (var i = 0; i < 6; i++) d += "<i>" + (st.pin[i] || "") + "</i>";
+        return hdr("Konfirmasi Sandi/PIN", "dep") +
+          '<h3 class="ab" style="text-align:center;font-size:21px;margin-top:20px">Verifikasi PIN</h3>' +
+          '<p style="text-align:center;margin-top:8px">Masukan Pin Anda untuk Konfirmasi<br>Setoran</p>' +
+          '<div class="pin">' + d + '</div><div class="err">' + st.err + '</div>' +
+          '<div class="pad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, "⌫", 0, "✓"].map(function (k) { return '<button type="button" onclick="key(\'' + k + '\')">' + k + '</button>'; }).join("") + '</div>';
+      },
+      ok: function () {
+        var r = P.r || {};
+        return '<p class="ab" style="text-align:center;margin-top:12px">Status Transaksi</p><div class="big">✓</div><h1 class="ab" style="font:400 34px Archivo Black">Setoran Berhasil!</h1>' +
+          '<div class="rc">' + [["Nominal Setoran", rp(r.amount)], ["Ke Target", r.goal], ["Sumber Dana", r.source], ["Tanggal", r.date], ["ID Transaksi", r.id]].map(function (x) { return '<div><span>' + x[0] + '</span><span>' + x[1] + '</span></div>'; }).join("") + '</div>' +
+          '<button type="button" class="btn" style="background:#18702a;color:#fff;font:400 28px Archivo Black;border-radius:12px;width:86%;margin:0 auto" onclick="go(\'goal\')">Lihat Target</button>' +
+          '<p class="ab" style="text-align:center;margin-top:20px;font-size:16px;cursor:pointer" onclick="go(\'home\')">Kembali ke beranda</p>';
+      },
+      prof: function () {
+        var u = U || { name: "Pengguna", email: "-" };
+        return '<h3 class="ab" style="text-align:center;font-size:18px">Profil</h3>' +
+          '<div style="text-align:center;margin:30px 0 20px"><div style="width:172px;height:172px;border-radius:50%;background:#000;color:#fff;font-size:100px;display:grid;place-items:center;margin:0 auto 24px">👤</div><div class="ab" style="font-size:19px">' + u.name + '</div><p style="font:19px Arial;margin:6px 0 14px">' + u.email + '</p><span style="background:#d6f47f;border-radius:999px;padding:6px 24px;font:18px Arial">Mahasiswa</span></div>' +
+          [["⚙️", "Pengaturan Akun"], ["🔔", "Notifikasi"], ["ℹ️", "Tentang Aplikasi"], ["❓", "Bantuan"]].map(function (m) {
+            return '<button type="button" class="menu" onclick="toast(\'' + m[1] + ' belum tersedia\')"><span>' + m[0] + '</span>' + m[1] + '<b>›</b></button>';
+          }).join("") +
+          '<button type="button" class="btn" style="background:#fb5a5a;width:75%;margin:24px auto 0;font:400 26px Archivo Black" onclick="api(\'logout\',{}).then(function(){U=null;window.location.href=\'login.html\'})">⎋ Keluar</button>';
+      }
+    };
+
+    function doAdd() {
+      api("tx_add", { type: st.type, amount: $("#am").value, category: $("#ct").value, date: $("#dd").value, note: $("#nt").value })
+        .then(load).then(function () { toast("Transaksi disimpan"); go("home"); }).catch(fail);
+    }
+
+    function doGoal() {
+      api("goal_add", { name: $("#gn").value, target: $("#ga").value, due: $("#gd").value })
+        .then(load).then(function () { toast("Target disimpan"); go("goal"); }).catch(fail);
+    }
+
+    function doDep() {
+      var a = +$("#sa").value;
+      if (!(a > 0)) { st.err = "Masukkan jumlah setoran."; return render(); }
+      P.a = a; P.s = $("#sb").value; P.m = $("#sm").value;
+      go("pin", P);
+    }
+
+    function key(k) {
+      if (k === "⌫") st.pin = st.pin.slice(0, -1);
+      else if (k === "✓") {
+        if (st.pin.length < 6) { st.err = "PIN harus 6 digit."; return render(); }
+        api("deposit", { goal_id: G[P.i].id, amount: P.a, source: P.s, note: P.m, pin: st.pin })
+          .then(function (r) { return load().then(function () { go("ok", { r: r }); }); })
+          .catch(function (e) { st.pin = ""; fail(e); });
+        return;
+      } else if (st.pin.length < 6) st.pin += k;
+      st.err = "";
+      render();
+    }
+
+    function render() {
+      $("#app").innerHTML = '<div class="scr">' + V[view]() + '</div>' + (["home", "hist", "goal", "prof", "add"].indexOf(view) > -1 ? nav() : "");
+      $(".scr").scrollTop = 0;
+    }
+
+    render();
+    api("me").then(after).catch(function () {
+      window.location.href = "login.html";
+    });
+  </script>
+</body>
+</html>

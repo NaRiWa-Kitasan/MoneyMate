@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Money Mate</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Abril+Fatface&family=Archivo+Black&family=Gilda+Display&family=Abhaya+Libre:wght@500;700&family=Barlow+Condensed:wght@500&display=swap" rel="stylesheet">
+  <link href="assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+<main class="landing">
+<section class="intro">
+<div class="logo"><div class="ico"></div><b><span>MONEY</span> MATE</b></div>
+<h1>Atur keuangan,<br>raih masa depan!</h1>
+<ul>
+  <li>
+    <img src="assets/gambar/catat.png" alt="Catat" class="ikon-list">
+    Catat pemasukan dan pengeluaran
+  </li>
+  <li>
+    <img src="assets/gambar/target.png" alt="Target" class="ikon-list">
+    Pasang target tabungan
+  </li>
+  <li>
+    Lihat laporan harian sampai tahunan
+  </li>
+</ul>
+</section>
+<section class="auth-side"><div class="auth-card">
+<div class="filter-tabs"><button type="button" id="tabLogin" class="on">Masuk</button><button type="button" id="tabReg">Daftar</button></div>
+<div class="err" id="msg" role="alert"></div>
+<div id="googleBtn"></div>
+<div class="or">atau pakai email</div>
+<form id="fLogin">
+<label class="form-lbl" for="em">Email</label><div class="pill"><input id="em" type="email" autocomplete="username" required></div>
+<label class="form-lbl" for="pw">Password</label><div class="pill"><input id="pw" type="password" autocomplete="current-password" required></div>
+<button class="btn-mm btn-primary-mm w-100 mt-3">Masuk</button>
+</form>
+<form id="fReg" hidden>
+<label class="form-lbl" for="rn">Nama lengkap</label><div class="pill"><input id="rn" type="text" autocomplete="name" required></div>
+<label class="form-lbl" for="re">Email</label><div class="pill"><input id="re" type="email" autocomplete="email" required></div>
+<label class="form-lbl" for="rpw">Password (min. 6 karakter)</label><div class="pill"><input id="rpw" type="password" autocomplete="new-password" required></div>
+<label class="form-lbl" for="rc">Konfirmasi password</label><div class="pill"><input id="rc" type="password" autocomplete="new-password" required></div>
+<button class="btn-mm btn-primary-mm w-100 mt-3">Daftar</button>
+</form>
+<button type="button" class="btn-ghost-mm mt-2" id="showPw">Lihat / sembunyikan password</button>
+</div></section>
+</main>
+<div id="mm-modal-root"></div>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/auth.js"></script>
+</body>
+</html>
